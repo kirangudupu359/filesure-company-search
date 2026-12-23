@@ -1,0 +1,35 @@
+name: Extract zip
+on:
+  push:
+    paths:
+      - '.github/workflows/extract.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract and clean
+        run: |
+          set -e
+          mkdir -p /tmp/extracted
+          unzip -o filesure-company-search.zip -d /tmp/extracted
+          src=/tmp/extracted
+          if [ ! -f "$src/index.html" ]; then
+            inner=$(find /tmp/extracted -maxdepth 2 -name index.html | head -n 1)
+            if [ -n "$inner" ]; then src=$(dirname "$inner"); fi
+          fi
+          cp -a "$src"/. .
+          sed -i "s|https://careers.filesure.in/public/data/companies.csv|/companies.csv|g" app.js || true
+          rm -f filesure-company-search.zip
+          rm -f .github/workflows/extract.yml
+          rmdir .github/workflows 2>/dev/null || true
+          rmdir .github 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "Update index.html placeholder from zip" || echo "Nothing to commit"
+          git push
