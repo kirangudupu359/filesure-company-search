@@ -1,4 +1,4 @@
-const CSV='https://careers.filesure.in/public/data/companies.csv';let data=[],shown=[],active=-1;
+const CSV='/companies.csv';let data=[],shown=[],active=-1;
 const $=id=>document.getElementById(id);
 const norm=s=>(s||'').toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
 function parseCSV(t){let rows=[],row=[],cur='',q=false;for(let i=0;i<t.length;i++){let c=t[i];if(c=='"'){if(q&&t[i+1]=='"'){cur+='"';i++}else q=!q}else if(c==','&&!q){row.push(cur);cur=''}else if((c=='\n'||c=='\r')&&!q){if(cur||row.length){row.push(cur);rows.push(row);row=[];cur=''}if(c=='\r'&&t[i+1]=='\n')i++}else cur+=c}if(cur||row.length){row.push(cur);rows.push(row)}let h=rows.shift();return rows.filter(r=>r.length>2).map(r=>Object.fromEntries(h.map((k,i)=>[k.trim(),(r[i]||'').trim()])))}
